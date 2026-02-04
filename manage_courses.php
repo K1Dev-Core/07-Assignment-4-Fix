@@ -140,13 +140,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_course'])) {
                                             <?= $course['credit'] ?>
                                         </td>
                                         <td class="px-6 py-4 whitespace-no-wrap text-sm leading-5">
-                                            <form action="delete_course.php" method="POST" onsubmit="return confirm('คุณต้องการลบรายวิชานี้ใช่หรือไม่?');">
-                                                <input type="hidden" name="course_id" value="<?= $course['id'] ?>">
-                                                <button type="submit" 
-                                                        class="text-red-600 hover:text-red-900 transition">
-                                                    <i class="fas fa-trash"></i> ลบ
-                                                </button>
-                                            </form>
+                                            <?php 
+                                            $hasGrade = false;
+                                            if (isset($_SESSION['courses'])) {
+                                                foreach ($_SESSION['courses'] as $gradedCourse) {
+                                                    if ($gradedCourse['id'] === $course['id']) {
+                                                        $hasGrade = true;
+                                                        break;
+                                                    }
+                                                }
+                                            }
+                                            
+                                            if ($hasGrade): ?>
+                                                <span class="text-gray-400">
+                                                    <i class="fas fa-ban"></i> มีเกรดแล้ว
+                                                </span>
+                                            <?php else: ?>
+                                                <form action="delete_course.php" method="POST" onsubmit="return confirm('คุณต้องการลบรายวิชานี้ใช่หรือไม่?');">
+                                                    <input type="hidden" name="course_id" value="<?= $course['id'] ?>">
+                                                    <button type="submit" 
+                                                            class="text-red-600 hover:text-red-900 transition">
+                                                        <i class="fas fa-trash"></i> ลบ
+                                                    </button>
+                                                </form>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
